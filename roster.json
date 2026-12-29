@@ -1,0 +1,146 @@
+{
+ "memes": [
+  {
+   "id": "tung",
+   "name": "Tung Tung Sahur",
+   "title": "The 3 AM alarm",
+   "catchphrase": "Tung tung tung!",
+   "lines": [
+    "TUNG. TUNG. TUNG. That was your skull.",
+    "I knock three times. You fall once.",
+    "Snooze button? I ate it."
+   ]
+  },
+  {
+   "id": "sheru",
+   "name": "Sheru Bhai",
+   "title": "King of the mohalla",
+   "catchphrase": "Bhai aa gaya!",
+   "lines": [
+    "Side ho ja, bhai ka suit naya hai.",
+    "Sher akela aata hai. Uber se.",
+    "Beta, jungle mera, WiFi bhi mera."
+   ]
+  },
+  {
+   "id": "tralalero",
+   "name": "Tralalero Tralala",
+   "title": "Three shoes, zero brakes",
+   "catchphrase": "Tralalero!",
+   "lines": [
+    "I have three sneakers and you still can't catch me.",
+    "Shark on land. Your problem now.",
+    "These kicks cost more than your phone."
+   ]
+  },
+  {
+   "id": "ballerina",
+   "name": "Ballerina Cappuccina",
+   "title": "Extra shot, extra spin",
+   "catchphrase": "Mi mi mi mi!",
+   "lines": [
+    "One pirouette and you're decaf.",
+    "I spin. You spill.",
+    "Served hot. You, served cold."
+   ]
+  },
+  {
+   "id": "patapim",
+   "name": "Brr Brr Patapim",
+   "title": "Big feet energy",
+   "catchphrase": "Brr brr patapim!",
+   "lines": [
+    "My foot is bigger than your future.",
+    "Brr brr. That's the sound of you losing.",
+    "I grew this nose just to look down on you."
+   ]
+  },
+  {
+   "id": "banana",
+   "name": "Chimpanzini Bananini",
+   "title": "Unpeelable",
+   "catchphrase": "Bananini!",
+   "lines": [
+    "You can't peel this.",
+    "You slipped before I even moved.",
+    "Potassium levels: illegal."
+   ]
+  },
+  {
+   "id": "lirili",
+   "name": "Lirili Larila",
+   "title": "Cactus with a trunk",
+   "catchphrase": "Lirili larila!",
+   "lines": [
+    "Hug me. I dare you.",
+    "I stopped time to watch you lose twice.",
+    "Sandals on. Mercy off."
+   ]
+  },
+  {
+   "id": "chai",
+   "name": "Chai Don",
+   "title": "Boss of the tapri",
+   "catchphrase": "Ek cutting, do thappad!",
+   "lines": [
+    "Tu biscuit hai. Main chai. Doob ja.",
+    "Adrak wali beating, extra strong.",
+    "Bill tera, izzat meri."
+   ]
+  }
+ ],
+ "prompts": [
+  "Who steals the last samosa?",
+  "Who survives a joint family wedding?",
+  "Who wins the fight for the window seat?",
+  "Who makes the teacher cry first?",
+  "Who gets the WiFi password from the neighbour?",
+  "Who would be the worst roommate?",
+  "Who bargains the shopkeeper down to zero?",
+  "Who runs faster when mom picks up the chappal?",
+  "Who ruins the group photo?",
+  "Who becomes Prime Minister by accident?",
+  "Who wins gully cricket by cheating?",
+  "Who sends the 6 AM good morning message?",
+  "Who eats the most momos?",
+  "Who gets kicked out of the gym?",
+  "Who talks through the entire movie?",
+  "Who goes viral for the wrong reason?"
+ ],
+ "genericLines": [
+  "Your WiFi has one bar and so does your brain.",
+  "I've seen loading screens with more personality.",
+  "Even your alarm gave up on you.",
+  "You're the 'terms and conditions' of people.",
+  "Log kya kahenge? They'll say I won.",
+  "You peaked in the tutorial.",
+  "My nani hits harder. With one slipper.",
+  "Emotional damage. Physical damage. Data damage.",
+  "You bring a meme, I bring the comment section.",
+  "Delete your account. I'll wait.",
+  "You're a repost of a repost.",
+  "Beta, tumse na ho payega.",
+  "I don't need WiFi to disconnect you.",
+  "Your best move is Alt+F4.",
+  "You got ratioed by a potato.",
+  "Skill issue. Lifelong."
+ ],
+ "botNames": [
+  "Pappu",
+  "Chintu",
+  "Golu",
+  "Bunty",
+  "Pinky",
+  "Tinku",
+  "Babloo",
+  "Sweety"
+ ],
+ "reactions": [
+  "😂",
+  "🔥",
+  "💀",
+  "👏",
+  "🤡",
+  "🍅"
+ ]
+}
