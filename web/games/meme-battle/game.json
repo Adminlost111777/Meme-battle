@@ -1,0 +1,19 @@
+{
+  "title": "Meme Battle",
+  "tagline": "Eight memes. One battle. The whole world taps.",
+  "description": [
+    "Eight meme characters fight each other nonstop on a sandy beach, and everyone online watches the same battle. Pick your favourite and tap as fast as you can: every tap is a vote.",
+    "The fighter with the most taps wears the crown and can't be knocked out. Stop tapping and someone else takes it."
+  ],
+  "howToPlay": [
+    "Type a name and join the battle.",
+    "Pick a fighter, then tap the big button as fast as you can.",
+    "Every tap adds another copy of the same character, up to 10, to protect your fighter. After that, taps make them tougher.",
+    "Watch out for the tide. The fighter with the most taps at the end wins."
+  ],
+  "controls": { "Tap or click": "Vote for your fighter", "Space": "Vote for the fighter you picked", "1 to 8": "Pick a fighter and vote" },
+  "facts": { "Players": "Everyone online, in one battle", "Works on": "Computer and phone browsers", "A round lasts": "About a minute" },
+  "note": "When it's quiet, computer players tap too.",
+  "order": 1,
+  "characters": true
+}

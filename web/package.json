@@ -1,0 +1,1 @@
+{"name":"meme-battle-web","private":true,"type":"module","scripts":{"start":"node server.js","test":"node --test"},"dependencies":{"pixi-filters":"^6.1.5","pixi.js":"^8.24.0","ws":"^8.23.4"}}
