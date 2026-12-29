@@ -1,0 +1,45 @@
+# Tests, builds and publishes the website on every push to main.
+# GitHub Pages serves the gh-pages branch, so this only ever writes there.
+name: Publish website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+permissions:
+  contents: write
+concurrency: # one at a time, so an older push can't overwrite a newer one
+  group: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: node --test
+        working-directory: web
+      - name: Build
+        working-directory: web
+        run: |
+          node build-pages.js "$RUNNER_TEMP/site"
+          echo "$GITHUB_SHA" > "$RUNNER_TEMP/site/version.txt"
+          for f in "$RUNNER_TEMP"/site/*.js; do node --check "$f"; done
+      - name: Publish to gh-pages
+        run: |
+          git fetch --depth=1 origin gh-pages
+          git worktree add -B gh-pages "$RUNNER_TEMP/live" origin/gh-pages
+          cd "$RUNNER_TEMP/live"
+          git rm -rq .
+          cp -r "$RUNNER_TEMP/site/." .
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Publish $GITHUB_SHA"
+          git push origin HEAD:gh-pages
