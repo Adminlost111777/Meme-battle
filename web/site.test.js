@@ -12,6 +12,10 @@ test('every page exists, and every link on the site leads somewhere', () => {
   const files = gameFiles(real), ok = u => pages.has(u) || files.has(u) || u === '/play/meme-battle' || /\.(css|js|png|woff2|webmanifest)$/.test(u);
   for (const [p, html] of pages) for (const [, u] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) assert.ok(ok(decodeURIComponent(u)), `${p} links to ${u}`);
 });
+test('every page has the Google tag once, straight after <head>', () => {
+  const pages = buildPages(site, real); pages.set('/play/meme-battle', readFileSync(new URL('./public/meme-battle.html', import.meta.url), 'utf8'));
+  for (const [p, html] of pages) { assert.match(html, /<head>\s*<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-P2K3T8S6"><\/script>/, p); assert.equal(html.split('googletagmanager.com').length, 2, p); }
+});
 test('a Unity build shows up by itself, with the right file types', t => {
   const put = folder(t); put('sky-run/game.json', '{"title":"Sky <Run>","width":960,"height":600}'); put('sky-run/unity/Build/a.wasm.br', 'x'); put('sky-run/unity/Build/a.data.gz', 'x'); put('sky-run/unity/Build/a.framework.js.gz', 'x'); const d = put('sky-run/unity/index.html', '<p>');
   const games = loadGames(d), files = gameFiles(games), at = f => files.get('/game-files/sky-run/unity/' + f), play = buildPages(site, games).get('/play/sky-run');

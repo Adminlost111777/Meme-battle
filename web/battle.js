@@ -1,8 +1,8 @@
 // The one worldwide battle. Runs only on the server: people send votes, never results.
 import { readFileSync } from 'node:fs';
-import { POWERS, IDS, WORLD, HP, MINI_HP, MAX_MINIS, FULL_HP, TAP_RATE, LENGTH } from './public/powers.js';
+import { POWERS, IDS, WORLD, RING, SUPER_TAPS, HP, MINI_HP, MAX_MINIS, FULL_HP, TAP_RATE, LENGTH } from './public/powers.js';
 const R = JSON.parse(readFileSync(new URL('./public/roster.json', import.meta.url), 'utf8'));
-const SPEED = 215, MELEE = 105, MELEE_HIT = 9, MELEE_EVERY = .5, QUIET = 6, CREW_MAX = 3;
+const SPEED = 250, MELEE = 105, MELEE_HIT = 9, MELEE_EVERY = .5, QUIET = 6, CREW_MAX = 3;
 const RUDE = /f+u+c+k|sh[i1]t|b[i1]tch|n[i1]gg|c+u+n+t|r[a4]pe|madarch|behench|bhench|chutiy|gaand|randi|bhosd/i;
 
 export const cleanName = s => {
@@ -31,6 +31,7 @@ export class Battle {
   handle(id, m) {
     const p = this.people.get(id); if (!p || !m) return;
     if (m.t === 'me') p.name = cleanName(m.name);
+    if (m.t === 'super') this.super(p, m.for);
     if (m.t === 'vote') { // nobody, not even an auto-clicker, counts faster than quick fingers
       p.taps = Math.min(TAP_RATE, p.taps + (this.now - p.at) * (TAP_RATE + 2)); p.at = this.now;
       if (p.taps >= 1 && this.vote(p, m.for)) p.taps--;
@@ -41,7 +42,7 @@ export class Battle {
     if (!this.fighters.has(who)) return false;
     if (this.phase === 'WIN') { this.early.push([p, who]); return true; } // counts for the next battle
     const f = this.fighters.get(who); if (!f.alive) return false;
-    f.votes++; f.hype++; this.tapped = true; if (!this.leader || f.votes > this.leader.votes) this.leader = f;
+    f.votes++; f.hype++; p.fuel = Math.min(SUPER_TAPS, (p.fuel ?? 0) + 1); this.tapped = true; if (!this.leader || f.votes > this.leader.votes) this.leader = f;
     const fan = f.fans.get(p.id) ?? { name: p.name, n: 0 }; f.fans.set(p.id, fan); fan.n++;
     // Computer players (ids below 0) add only a few, and give up their place when a real person needs it.
     const crew = f.minis.filter(m => m.by < 0), real = p.id > 0;
@@ -54,6 +55,12 @@ export class Battle {
       if (fan.n % 12 === 0) this.events.push(['b', who, m.id, p.name, who, p.id]); // only now and then, so taps can't crowd out other news
     }
     return true;
+  }
+
+  /** Enough taps earn one go at setting off a fighter's power by hand. The short gap stops a crowd from chaining them. */
+  super(p, who) {
+    const f = this.fighters.has(who) && this.fighters.get(who); if (!f || this.phase !== 'FIGHT' || (p.fuel ?? 0) < SUPER_TAPS || !f.alive || f.stun > 0 || this.now < f.superAt) return false;
+    p.fuel = 0; f.superAt = this.now + 2; f.charge = 1; this.events.push(['u', who, p.id, p.name]); this.power(f); return true;
   }
 
   /** Computer players tap too until enough real people are here. Each backs one fighter for a while, at its own speed. */
@@ -69,8 +76,8 @@ export class Battle {
   go(phase) { this.phase = phase; this.left = LENGTH[phase]; this.dirty = true; }
   ready() {
     const turn = this.rand() * 7, order = [...IDS].sort(() => this.rand() - .5), early = this.early ?? [];
-    this.fighters = new Map(order.map((id, i) => { const a = turn + i * Math.PI / 4; return [id, { id, alive: true, x: CENTRE.x + Math.cos(a) * 610, y: CENTRE.y + 40 + Math.sin(a) * 270, face: Math.cos(a) > 0 ? -1 : 1, ax: -Math.cos(a), ay: -Math.sin(a), dx: 0, dy: 0,
-      hp: HP, votes: 0, hype: 0, boost: 0, fans: new Map(), minis: [], kos: 0, nextAtk: 0, miniAt: 0, charge: this.rand() * .5, stun: 0, slow: 0, spin: 0, spinHit: 0, dash: 0, struck: null, burn: 0, burnBy: null, kx: 0, ky: 0, foe: null, thinkAt: 0, out: 0 }]; }));
+    this.fighters = new Map(order.map((id, i) => { const a = turn + i * Math.PI / 4; return [id, { id, alive: true, x: CENTRE.x + Math.cos(a) * 830, y: CENTRE.y + 60 + Math.sin(a) * 370, face: Math.cos(a) > 0 ? -1 : 1, ax: -Math.cos(a), ay: -Math.sin(a), dx: 0, dy: 0,
+      hp: HP, votes: 0, hype: 0, boost: 0, fans: new Map(), minis: [], kos: 0, nextAtk: 0, superAt: 0, miniAt: 0, charge: this.rand() * .5, stun: 0, slow: 0, spin: 0, spinHit: 0, dash: 0, struck: null, burn: 0, burnBy: null, kx: 0, ky: 0, foe: null, thinkAt: 0, out: 0 }]; }));
     Object.assign(this, { events: [], shots: [], peels: [], later: [], early: [], winner: null, leader: null }); this.go('READY');
     for (const [p, who] of early) this.vote(p, who);
   }
@@ -90,7 +97,7 @@ export class Battle {
 
   // ---- combat ----
   has(p, look) { return p.minis.filter(m => m.look === look).length; }
-  zone() { return this.left > 50 ? 1000 : Math.max(190, 190 + 810 * (this.left - 12) / 38); }
+  zone() { return this.left > 50 ? RING.max : Math.max(RING.min, RING.min + (RING.max - RING.min) * (this.left - 12) / 38); }
   foes(p, reach = Infinity) { return this.alive.filter(q => q !== p && dist(p, q) <= reach); }
   nearest(p, reach) { return this.foes(p, reach).sort((a, b) => dist(a, p) - dist(b, p))[0]; }
   push(q, from, force) { const d = dist(q, from) || 1; q.kx += (q.x - from.x) / d * force; q.ky += (q.y - from.y) / d * force; }
@@ -181,11 +188,11 @@ export class Battle {
   full() {
     const w = this.winner;
     return { t: 'm', phase: this.phase, left: +this.left.toFixed(2), wins: this.wins, minis: Object.fromEntries(this.list.map(p => [p.id, p.minis.map(m => [m.id, m.name, m.look, m.by])])), out: this.list.filter(p => !p.alive).map(p => p.id),
-      winner: w && { id: w.id, votes: w.votes, kos: w.kos, fans: [...w.fans.values()].sort((a, b) => b.n - a.n).slice(0, 5).map(f => [f.name, f.n]) } };
+      winner: w && { id: w.id, votes: w.votes, kos: w.kos, fans: [...w.fans].sort((a, b) => b[1].n - a[1].n).slice(0, 5).map(([id, f]) => [f.name, f.n, id]) } };
   }
   frame() {
     const r = Math.round, fl = p => (p.stun > 0 ? 1 : 0) | (p.slow > 0 ? 2 : 0) | (p.spin > 0 ? 4 : 0) | (p.burn > 0 ? 8 : 0);
-    return { t: 'f', left: +this.left.toFixed(1), ring: this.phase === 'FIGHT' ? r(this.zone()) : 1000, top: this.leader?.id ?? '', p: this.list.map(p => [p.id, r(p.x), r(p.y), Math.ceil(p.hp), p.face, fl(p), p.votes, p.alive ? 1 : 0, r(p.boost * 100)]),
+    return { t: 'f', left: +this.left.toFixed(1), ring: this.phase === 'FIGHT' ? r(this.zone()) : RING.max, top: this.leader?.id ?? '', p: this.list.map(p => [p.id, r(p.x), r(p.y), Math.ceil(p.hp), p.face, fl(p), p.votes, p.alive ? 1 : 0, r(p.boost * 100)]),
       s: this.shots.map(s => [r(s.x), r(s.y)]), b: this.peels.map(s => [r(s.x), r(s.y)]), ev: this.events.slice(-80) };
   }
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Battle, cleanName } from './battle.js';
-import { IDS, HP, MINI_HP, MAX_MINIS, FULL_HP, TAP_RATE } from './public/powers.js';
+import { IDS, HP, MINI_HP, MAX_MINIS, FULL_HP, TAP_RATE, SUPER_TAPS, WORLD, RING } from './public/powers.js';
 const seeded = s => () => ((s = (s * 16807) % 2147483647) / 2147483647), quiet = b => { b.bots = () => {}; return b; };
 const make = (s = 5) => quiet(new Battle(seeded(s))), until = (b, ph) => { for (let i = 0; i < 9000; i++) { if (b.phase === ph) return; b.step(1 / 30); } assert.fail('never ' + ph); };
 /** Only two fighters left, side by side, standing still. */
@@ -59,5 +59,11 @@ test('all eight mini powers work', () => {
   const c = look => { const e = g(look); e.q.charge = 0; e.p.x = 100; e.q.dx = 1; const x = e.q.x; for (let i = 0; i < 30; i++) e.b.step(1 / 30); return [e.q.charge, e.q.x - x]; }; assert.ok(c('lirili')[0] > c('tung')[0]); assert.ok(c('tralalero')[1] > c('tung')[1] + 5);
 });
 test('time running out: most votes wins', () => { const { b, p, q } = duel('tung'); p.x = 100; q.x = 1000; fan(b, 'sheru', 'chai', 2); fan(b, 'chai', 'tung', 5); b.left = .01; b.step(1 / 30); assert.equal(b.winner.id, 'tung'); assert.equal(b.wins.tung, 1); });
+test('taps charge one super, which sets off the power at once', () => {
+  const { b, p, q } = duel('patapim'), id = b.join('t', 'A'), me = b.people.get(id), go = () => b.handle(id, { t: 'super', for: 'patapim' }), used = () => b.events.filter(e => e[0] === 'u').length; p.charge = 0;
+  for (let i = 0; i < SUPER_TAPS - 1; i++) b.vote(me, 'patapim'); go(); assert.equal(used(), 0); b.vote(me, 'patapim'); go(); assert.equal(used(), 1); assert.ok(q.hp < HP); assert.equal(me.fuel, 0); go(); assert.equal(used(), 1);
+  for (let i = 0; i < SUPER_TAPS; i++) b.vote(me, 'patapim'); go(); assert.equal(used(), 1, 'too soon'); b.handle(id, { t: 'super', for: 'constructor' }); b.now += 3; go(); assert.equal(used(), 2);
+});
+test('everyone starts on the sand, inside the tide line', () => { for (let s = 1; s < 30; s++) for (const f of make(s).list) assert.ok(f.x > 60 && f.x < WORLD.w - 60 && f.y > 215 && f.y < WORLD.h - 70); assert.ok(RING.max > Math.hypot(WORLD.w, WORLD.h) / 2); });
 test('battles loop forever', () => { const b = make(); for (let i = 0; i < 3; i++) { until(b, 'WIN'); until(b, 'READY'); } });
 test('names are cleaned', () => { assert.equal(cleanName('F.u.c.k'), 'Someone'); assert.equal(cleanName('  गीता  '), 'गीता'); assert.equal(cleanName('x'.repeat(50)).length, 14); });

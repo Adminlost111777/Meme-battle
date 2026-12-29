@@ -30,13 +30,23 @@ export function gameFiles(games) {
   return out;
 }
 
+// Google's tag, on every page straight after <head>. The game's own page, public/meme-battle.html, has a copy.
+const GOOGLE_TAG = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P2K3T8S6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>`;
+
 export function buildPages(site, games) {
   const S = esc(site.studio), shot = (g, i = 0) => `/game-files/${g.id}/screenshots/${g.shots[i].split('/').map(encodeURIComponent).join('/')}`;
   const cover = (g, eager) => g.shots.length ? `<img src="${shot(g)}" alt="${esc(g.title)} being played" ${eager ? '' : 'loading="lazy"'}>` : `<span class="nopic">${esc(g.title)}</span>`;
   const page = (path, title, about, body, { cls = '', script = '' } = {}) => {
     const nav = (href, name) => `<a href="${href}"${path === href || (href === '/games' && path.startsWith('/games/')) ? ' aria-current="page"' : ''}>${name}</a>`;
     return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head>
+${GOOGLE_TAG}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${path === '/' ? `${S}: free browser games` : `${esc(title)} | ${S}`}</title><meta name="description" content="${esc(about)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}"><meta name="theme-color" content="#0a6a88">
 <link rel="icon" href="/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/site.webmanifest">
@@ -72,11 +82,11 @@ export function buildPages(site, games) {
   const links = Object.entries(site.links ?? {}).filter(([, u]) => /^https?:\/\//.test(u)), mail = site.email ? `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>` : '';
   pages.set('/about', text('/about', 'About', `About ${site.studio}.`, `${paras(site.about)}<h2>What we care about</h2><ul><li><b>Instant play.</b> Open the page and you're in.</li><li><b>Any screen.</b> We build for phones as well as computers.</li><li><b>Playing together.</b> Our battles are shared by everyone online.</li></ul><p><a class="btn pink" href="/games">Play our games</a></p>`));
   pages.set('/contact', text('/contact', 'Contact', `Contact ${site.studio}.`, mail || links.length ? `<p>Found a bug, have an idea, or want to work with us? We'd like to hear from you.</p>${mail ? `<p class="mail">${mail}</p>` : ''}${links.length ? `<ul>${links.map(([n, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>` : ''}<p>If you're reporting a bug, tell us which game, and which phone or browser you were using.</p>` : '<p>Our contact details will be here soon.</p>'));
-  const ask = 'See the <a href="/contact">Contact page</a>.', updated = '<p><b>Last updated:</b> 28 December 2026</p>';
+  const ask = 'See the <a href="/contact">Contact page</a>.', updated = '<p><b>Last updated:</b> 29 December 2026</p>';
   pages.set('/privacy', text('/privacy', 'Privacy Policy', `How ${site.studio} handles your information.`, `${updated}<p>You can play without an account, and we don't ask for your real name, email address or phone number.</p>
     <h2>What Meme Battle uses</h2><ul><li><b>The name you type.</b> It's sent to our server and shown to everyone watching the battle, so please don't use your real name.</li><li><b>Your taps.</b> They're sent to our server to run the battle.</li><li><b>A random code for your browser tab.</b> It lets you carry on after a refresh.</li></ul><p>The server keeps these in memory only while you play and for the current battle. We don't save them to a database.</p>
     <h2>What stays on your device</h2><p>Your browser remembers your name and sound setting for next time. Clearing this site's data in your browser removes them. Other games on this site may save progress on your device in the same way.</p>
-    <h2>Cookies, ads and tracking</h2><p>We don't use cookies, advertising or analytics.</p>
+    <h2>Cookies, ads and tracking</h2><p>Our pages load Google Tag Manager, a Google service that helps us measure how the site is used. Google receives your IP address, browser details and the page you visit, and tools run through it may set cookies. You can read <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a>, and you can block cookies in your browser and still play.</p>
     <h2>Technical information</h2><p>As with any website, your IP address and browser details reach our server and the company that hosts it. The host may keep them in its logs for security and to keep the site running.</p>
     <h2>Children</h2><p>Children can play without giving us personal information. Please help them choose a made-up name.</p>
     <h2>Changes and questions</h2><p>If this policy changes, we'll update this page and the date at the top. Questions? ${ask}</p>`));
