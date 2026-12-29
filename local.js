@@ -12,5 +12,6 @@ export class LocalSocket {
   }
   emit(m) { this.onmessage?.({ data: JSON.stringify(m) }); }
   full() { this.emit({ ...this.battle.full(), you: this.id, online: 1 }); }
-  send(raw) { const m = JSON.parse(raw); if (this.id) this.battle.handle(this.id, m); else if (m.t === 'hi') { this.id = this.battle.join(m.token, m.name); this.full(); } }
+  // START begins a fresh battle.
+  send(raw) { const m = JSON.parse(raw); if (this.id) this.battle.handle(this.id, m); else if (m.t === 'hi') { this.id = this.battle.join(m.token, m.name); this.battle.ready(); this.full(); } }
 }
